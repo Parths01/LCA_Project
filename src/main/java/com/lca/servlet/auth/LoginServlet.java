@@ -36,11 +36,11 @@ public class LoginServlet extends HttpServlet {
                 return;
             }
 
-            // Check for multiple login (only one active session per user)
+            // If a stale session exists (e.g. Tomcat restart, browser crash, missed logout),
+            // clear the flag and allow re-login instead of permanently locking the user out.
             if (userDAO.isAlreadyLoggedIn(user.getUserId())) {
-                auditDAO.log(user.getUserId(), "MULTIPLE_LOGIN_ATTEMPT", ip, agent);
-                resp.sendRedirect(req.getContextPath() + "/jsp/auth/login.jsp?error=already_logged_in");
-                return;
+                auditDAO.log(user.getUserId(), "STALE_SESSION_CLEARED - forcing re-login", ip, agent);
+                userDAO.setLoggedIn(user.getUserId(), false); // reset the stale flag
             }
 
             // Create session

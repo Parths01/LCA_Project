@@ -12,10 +12,15 @@
         <welcome-file>jsp/auth/login.jsp</welcome-file>
     </welcome-file-list>
 
-    <!-- Session Config -->
+    <!-- Session Config: auto-expire after 30 minutes of inactivity -->
     <session-config>
         <session-timeout>30</session-timeout>
     </session-config>
+
+    <!-- Listener: resets is_logged_in DB flag when session expires or is invalidated -->
+    <listener>
+        <listener-class>com.lca.listener.SessionCleanupListener</listener-class>
+    </listener>
 
     <!-- =========================================================
          FILTERS
